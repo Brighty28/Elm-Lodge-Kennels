@@ -4,7 +4,8 @@ import page from './page'
 import priceList from './priceList'
 import article from './article'
 import articleIndex from './articleIndex'
-import booking from './booking'
+import testimonial from './testimonial'
+import faq from './faq'
 import feature from './objects/feature'
 import contentPanel from './objects/contentPanel'
 import slide from './objects/slide'
@@ -19,7 +20,8 @@ export const schemaTypes = [
   priceList,
   article,
   articleIndex,
-  booking,
+  testimonial,
+  faq,
   // Objects
   feature,
   contentPanel,

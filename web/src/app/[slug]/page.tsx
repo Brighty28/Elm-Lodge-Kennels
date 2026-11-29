@@ -68,8 +68,6 @@ export default async function StandardPage({
           {page.isContactPage && (
             <div className="mt-10 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 sm:p-8">
               <ContactForm
-                recipientEmailAddress={page.recipientEmailAddress}
-                emailSubject={page.emailSubject}
                 thankYouSlug={page.thankYouSlug}
               />
             </div>

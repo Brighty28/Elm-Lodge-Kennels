@@ -49,6 +49,13 @@ export default defineType({
       rows: 2,
     }),
     defineField({
+      name: 'stayChecklist',
+      title: '"Before Your Stay" Checklist',
+      description: 'What owners should bring or arrange before drop-off. Shown on the Kennels page.',
+      type: 'array',
+      of: [{type: 'string'}],
+    }),
+    defineField({
       name: 'dailySchedule',
       title: 'Daily Schedule',
       description: 'Items for the "A Day at…" schedule section on service pages.',

@@ -10,6 +10,8 @@
   --color-elk-gold:         #b09030;   /* warm gold — eyebrow labels, accents */
   --color-elk-gold-light:   #c8a845;   /* lighter gold — decorative use  */
   --color-elk-gold-deep:    #7a6420;   /* dark gold — text on cream bg   */
+  --color-elk-rust:         #8b4a2b;   /* warm rust — call-to-action buttons on dark panels */
+  --color-elk-rust-dark:    #743c22;   /* hover state for rust */
 
   /* Legacy aliases — keeps old class names working unchanged */
   --color-elk-tan:          #ede8dc;
@@ -17,7 +19,8 @@
   --color-elk-accent-deep:  #1a2b1a;
 
   --color-elk-body:         #4a4a4a;
-  --color-elk-heading:      #decca5;
+  --color-elk-heading:      #1a2b1a;   /* headings on light backgrounds */
+  --color-elk-heading-dark: #decca5;   /* headings on forest-green panels */
 
   --font-body:    var(--font-body);
   --font-heading: var(--font-heading);

@@ -6,9 +6,9 @@ export default defineType({
   type: 'document',
   groups: [
     {name: 'hero', title: '1 · Hero'},
-    {name: 'architecture', title: '2 · Architecture of Calm'},
-    {name: 'features', title: '3 · Country-Luxe Features'},
-    {name: 'whatsapp', title: '4 · WhatsApp Updates'},
+    {name: 'architecture', title: '2 · Welcome'},
+    {name: 'features', title: '3 · Feature Cards'},
+    {name: 'whatsapp', title: '4 · Included in Every Stay'},
     {name: 'cta', title: '5 · Call to Action'},
   ],
   fields: [
@@ -28,24 +28,24 @@ export default defineType({
       rows: 2,
       group: 'hero',
       initialValue:
-        'Premium 5-star boarding in the heart of Nottinghamshire. Where luxury meets the countryside, providing a stress-free haven for your furry companions.',
+        'Family-run dog boarding in the Fenland countryside near Wisbech, with heated kennels, private walks and a secure exercise paddock.',
     }),
 
-    /* ── Architecture of Calm ───────────────────────────────── */
+    /* ── Welcome ───────────────────────────────────────────── */
     defineField({
       name: 'architectureEyebrow',
       title: 'Eyebrow Label',
       type: 'string',
       group: 'architecture',
-      initialValue: 'Thoughtful Design',
-      description: 'Small gold label above the heading (e.g. "Thoughtful Design").',
+      initialValue: 'Welcome',
+      description: 'Small gold label above the heading (e.g. "Welcome").',
     }),
     defineField({
       name: 'architectureHeading',
       title: 'Heading',
       type: 'string',
       group: 'architecture',
-      initialValue: 'The Architecture of Calm',
+      initialValue: 'A Relaxed, Friendly Home from Home',
     }),
     defineField({
       name: 'architectureBody',
@@ -54,24 +54,24 @@ export default defineType({
       rows: 4,
       group: 'architecture',
       initialValue:
-        "Our facility isn't just a kennel; it's a meticulously designed sanctuary. The angled layout ensures pets don't experience direct eye contact with others, significantly reducing territorial stress and noise levels. Large vistas of the Nottinghamshire landscape provide constant visual enrichment.",
+        "Elm Lodge is a family-run kennels in Elm, near Wisbech. Set in a peaceful spot away from busy main roads, our heated kennels and gardens give your dog a calm, relaxing stay while you're away.",
     }),
     defineField({
       name: 'architectureImage',
       title: 'Panel Image',
       type: 'image',
       group: 'architecture',
-      description: 'Photo shown in the right panel of the Architecture of Calm section.',
+      description: 'Photo shown in the right panel of the Welcome section.',
       options: {hotspot: true},
     }),
 
-    /* ── Country-Luxe Features ──────────────────────────────── */
+    /* ── Feature Cards ──────────────────────────────────────── */
     defineField({
       name: 'countryLuxeHeading',
       title: 'Section Heading',
       type: 'string',
       group: 'features',
-      initialValue: 'Country-Luxe Experience',
+      initialValue: 'Life at Elm Lodge',
     }),
     defineField({
       name: 'countryLuxeSubtext',
@@ -79,7 +79,7 @@ export default defineType({
       type: 'string',
       group: 'features',
       initialValue:
-        'Uncompromising comfort in a rustic setting, utilising modern technology to maintain a perfect climate year-round.',
+        'Heated kennels, private walks and plenty of room to run.',
     }),
     defineField({
       name: 'featuresList',
@@ -87,16 +87,16 @@ export default defineType({
       type: 'array',
       of: [{type: 'feature'}],
       group: 'features',
-      description: 'Up to 3 cards shown in the features grid (Climate Control, Heated Runs, etc.).',
+      description: 'Up to 3 cards shown in the features grid (for example Private Walk, Exercise Paddock).',
     }),
 
-    /* ── WhatsApp Updates ───────────────────────────────────── */
+    /* ── Included in Every Stay────────────────────────────────── */
     defineField({
       name: 'whatsappHeading',
       title: 'Heading',
       type: 'string',
       group: 'whatsapp',
-      initialValue: 'WhatsApp Pet Updates',
+      initialValue: 'Included in Every Stay',
     }),
     defineField({
       name: 'whatsappSubtext',
@@ -105,7 +105,7 @@ export default defineType({
       rows: 3,
       group: 'whatsapp',
       initialValue:
-        "Distance shouldn't mean disconnect. We provide daily high-definition photo and video updates directly to your WhatsApp, so you can enjoy your holiday knowing your pet is enjoying theirs.",
+        "Every stay includes walks, meals and treats, regular checks through the day and night security. Food isn't supplied, so please bring your dog's usual food.",
     }),
     defineField({
       name: 'whatsappChecklist',
@@ -113,7 +113,7 @@ export default defineType({
       type: 'array',
       of: [{type: 'string'}],
       group: 'whatsapp',
-      initialValue: ['Real-time status reports', 'Video clips of play sessions', 'Direct line to our caregivers'],
+      initialValue: ['Walks and off-lead play in our secure paddock', 'Medication given at no charge, including injections', 'Diabetic dogs welcome', 'Regular checks through the day and night security'],
     }),
 
     /* ── Call to Action ─────────────────────────────────────── */
@@ -122,14 +122,14 @@ export default defineType({
       title: 'Heading',
       type: 'string',
       group: 'cta',
-      initialValue: 'Ready to Book a 5-Star Stay?',
+      initialValue: 'Ready to Book a Stay?',
     }),
     defineField({
       name: 'ctaSubtext',
       title: 'Subtext',
       type: 'string',
       group: 'cta',
-      initialValue: 'Limited suites available for seasonal holidays. Secure your pet\'s luxury retreat today.',
+      initialValue: 'School holidays and Christmas get busy, so get in touch early to check your dates.',
     }),
   ],
   preview: {
