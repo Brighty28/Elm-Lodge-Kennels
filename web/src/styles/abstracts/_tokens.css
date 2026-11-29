@@ -17,7 +17,8 @@
   --color-elk-accent-deep:  #1a2b1a;
 
   --color-elk-body:         #4a4a4a;
-  --color-elk-heading:      #decca5;
+  --color-elk-heading:      #1a2b1a;   /* headings on light backgrounds */
+  --color-elk-heading-dark: #decca5;   /* headings on forest-green panels */
 
   --font-body:    var(--font-body);
   --font-heading: var(--font-heading);

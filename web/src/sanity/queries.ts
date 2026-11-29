@@ -13,6 +13,10 @@ export const siteSettingsQuery = groq`
     instagramLink,
     copyrightText,
     licenseNumber,
+    licensingAuthority,
+    starRating,
+    establishedYear,
+    reviewsLink,
     creditText,
     creditUrl,
     openingHours[]{days, hours},
@@ -65,6 +69,7 @@ export const pageBySlugQuery = groq`
       images
     },
     bookingNotice,
+    stayChecklist,
     dailySchedule[]{ heading, body },
     showMap,
     isMembersOnly,
@@ -142,4 +147,36 @@ export const searchQuery = groq`
     "slug": slug.current,
     "snippet": coalesce(articleSummary, pt::text(bodyText), pt::text(body))
   }
+`
+
+export const testimonialsQuery = groq`
+  *[_type == "testimonial" && featured != false] | order(date desc){
+    _id,
+    quote,
+    author,
+    dogName,
+    rating,
+    source,
+    date
+  }
+`
+
+export const faqsQuery = groq`
+  *[_type == "faq"] | order(order asc, question asc){
+    _id,
+    question,
+    answer,
+    category
+  }
+`
+
+export const contactRecipientQuery = groq`
+  *[_type == "page" && isContactPage == true && defined(recipientEmailAddress)][0]{
+    recipientEmailAddress,
+    emailSubject
+  }
+`
+
+export const footerPageSlugsQuery = groq`
+  *[_type == "page" && slug.current in $slugs].slug.current
 `

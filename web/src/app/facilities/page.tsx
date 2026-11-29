@@ -8,8 +8,8 @@ import { urlForImage } from "@/sanity/image";
 import RichText from "@/components/ui/RichText";
 
 export const metadata: Metadata = {
-  title: "Facilities | Elm Lodge Kennels",
-  description: "Tour our modern, purpose-built facilities — undercover runs, exercise paddocks, and a state-of-the-art reception area.",
+  title: "Facilities",
+  description: "Undercover runs, a secure exercise paddock and private walks at Elm Lodge Kennels, near Wisbech.",
 };
 
 /* Small dog silhouette for price rows */
@@ -36,7 +36,7 @@ export default async function FacilitiesPage() {
       <div className="bg-elk-forest px-6 py-16 text-white">
         <div className="mx-auto max-w-6xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elk-gold">
-            Explore the Retreat
+            Around Elm Lodge
           </p>
           <h1 className="mt-2 text-4xl font-bold text-white sm:text-5xl">
             {page?.title ?? "Our Facilities"}
@@ -84,10 +84,10 @@ export default async function FacilitiesPage() {
             )}
 
             <Link
-              href="/book"
+              href="/contact-us"
               className="mt-6 block rounded-full border border-elk-gold-light px-5 py-2.5 text-center text-sm font-semibold text-elk-gold-light transition hover:border-elk-gold hover:bg-elk-gold hover:text-white"
             >
-              Book a Stay
+              Enquire About a Stay
             </Link>
           </div>
         </aside>

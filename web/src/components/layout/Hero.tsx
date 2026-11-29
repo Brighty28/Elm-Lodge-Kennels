@@ -13,7 +13,7 @@ type Props = {
 
 export default function Hero({
   headline = "A Holiday Destination for Your Pet.",
-  subtext = "Premium 5-star boarding in the heart of Nottinghamshire. Where luxury meets the countryside, providing a stress-free haven for your furry companions.",
+  subtext = "Family-run dog boarding in the Fenland countryside near Wisbech, with heated kennels, private walks and a secure exercise paddock.",
 }: Props) {
   return (
     <section className="relative flex min-h-[77vh] items-center justify-center overflow-hidden">
@@ -38,16 +38,16 @@ export default function Hero({
         </p>
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <Link
-            href="/book"
+            href="/contact-us"
             className="rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-elk-heading transition hover:bg-elk-cream"
           >
-            Book a Stay
+            Enquire About a Stay
           </Link>
           <Link
-            href="/boarding"
+            href="/kennels"
             className="rounded-full border border-white/60 px-8 py-3.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10"
           >
-            View Our Facilities
+            View Our Kennels
           </Link>
         </div>
       </div>

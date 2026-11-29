@@ -6,5 +6,7 @@
 */
 @import "tailwindcss";
 @import "../styles/abstracts/_tokens.css";
-@import "../styles/base/_elements.css";
+/* Base element styles sit in Tailwind's base layer so utility classes
+   (e.g. text-white on a heading) can override them. */
+@import "../styles/base/_elements.css" layer(base);
 @import "../styles/base/_prose.css";

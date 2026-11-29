@@ -30,6 +30,32 @@ export default defineType({
       description: 'Displayed in the footer, e.g. required for UK animal boarding businesses.',
       type: 'string',
     }),
+    defineField({
+      name: 'licensingAuthority',
+      title: 'Licensing Council',
+      description: 'The council that issued the licence, e.g. Fenland District Council. Shown in the trust strip and footer.',
+      type: 'string',
+    }),
+    defineField({
+      name: 'starRating',
+      title: 'Licence Star Rating',
+      description: 'The star rating on your animal boarding licence (1–5). Leave empty to hide.',
+      type: 'number',
+      validation: (r) => r.min(1).max(5).integer(),
+    }),
+    defineField({
+      name: 'establishedYear',
+      title: 'Year Established',
+      description: 'Shown as "Caring for dogs since …". Leave empty to hide.',
+      type: 'number',
+      validation: (r) => r.min(1900).max(2100).integer(),
+    }),
+    defineField({
+      name: 'reviewsLink',
+      title: 'Reviews Link',
+      description: 'Link to your Google or Facebook reviews, shown beside customer reviews.',
+      type: 'url',
+    }),
     defineField({name: 'creditText', title: 'Site Credit Text', type: 'string'}),
     defineField({name: 'creditUrl', title: 'Site Credit URL', type: 'url'}),
     defineField({

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { client } from "@/sanity/client";
-import { homePageQuery } from "@/sanity/queries";
-import type { HomePage } from "@/sanity/types";
+import { homePageQuery, siteSettingsQuery, testimonialsQuery } from "@/sanity/queries";
+import type { HomePage, SiteSettings, Testimonial } from "@/sanity/types";
+import TrustStrip from "@/components/sections/TrustStrip";
+import Testimonials from "@/components/sections/Testimonials";
 import Hero from "@/components/layout/Hero";
 import { urlForImage } from "@/sanity/image";
 
@@ -56,29 +58,34 @@ const CARD_ICONS = [<IconThermometer key={0} />, <IconHeat key={1} />, <IconFloo
 const DEFAULT_FEATURES = [
   {
     icon: <IconThermometer />,
-    title: "Climate Control",
-    desc: "Eco-friendly air filtration and climate management ensuring a steady, comfortable temperature regardless of the British weather.",
+    title: "Heated Kennels",
+    desc: "Radiator heating keeps the kennels at a constant warm temperature, with double glazed windows and doors.",
   },
   {
     icon: <IconHeat />,
-    title: "Heated Runs",
-    desc: "Individual heated sleeping quarters and exercise runs that allow for movement without the chill of the morning frost.",
+    title: "Secure Exercise Paddock",
+    desc: "A securely fenced paddock where dogs can run and play off the lead.",
   },
   {
     icon: <IconFloor />,
-    title: "Stone Flooring",
-    desc: "Stone-mimetic flooring that is naturally antimicrobial, slip-resistant, and maintains a gentle warmth for paws.",
+    title: "Private Walks",
+    desc: "Regular walks through our private walk area in the countryside around Elm.",
   },
 ];
 
 const DEFAULT_CHECKLIST = [
-  "Real-time status reports",
-  "Video clips of play sessions",
-  "Direct line to our caregivers",
+  "Walks and off-lead play in our secure paddock",
+  "Medication given at no charge, including injections",
+  "Diabetic dogs welcome",
+  "Regular checks through the day and night security",
 ];
 
 export default async function Home() {
-  const home = await client.fetch<HomePage | null>(homePageQuery);
+  const [home, settings, testimonials] = await Promise.all([
+    client.fetch<HomePage | null>(homePageQuery),
+    client.fetch<SiteSettings | null>(siteSettingsQuery).catch(() => null),
+    client.fetch<Testimonial[]>(testimonialsQuery).catch(() => []),
+  ]);
 
   const sanityFeatures = home?.featuresList ?? [];
   const checklist = home?.whatsappChecklist?.length ? home.whatsappChecklist : DEFAULT_CHECKLIST;
@@ -91,18 +98,20 @@ export default async function Home() {
         subtext={home?.heroSubtext}
       />
 
+      <TrustStrip settings={settings} testimonials={testimonials} />
+
       {/* 2. Architecture of Calm */}
       <section className="bg-elk-cream px-6 py-24">
         <div className="mx-auto max-w-6xl">
-          <Eyebrow>{home?.architectureEyebrow ?? "Thoughtful Design"}</Eyebrow>
+          <Eyebrow>{home?.architectureEyebrow ?? "Welcome"}</Eyebrow>
           <h2 className="mt-3 max-w-lg text-4xl font-bold text-elk-heading">
-            {home?.architectureHeading ?? "The Architecture of Calm"}
+            {home?.architectureHeading ?? "A Relaxed, Friendly Home from Home"}
           </h2>
           <div className="mt-10 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm sm:flex">
             <div className="flex-1 p-8 sm:p-10">
               <p className="leading-relaxed text-elk-body">
                 {home?.architectureBody ??
-                  "Our facility isn't just a kennel; it's a meticulously designed sanctuary. The angled layout ensures pets don't experience direct eye contact with others, significantly reducing territorial stress and noise levels. Large vistas of the Nottinghamshire landscape provide constant visual enrichment."}
+                  "Elm Lodge is a family-run kennels in Elm, near Wisbech. Set in a peaceful spot away from busy main roads, our heated kennels and gardens give your dog a calm, relaxing stay while you're away."}
               </p>
             </div>
             <div className="relative w-64 shrink-0 overflow-hidden bg-elk-cream-mid max-sm:hidden">
@@ -126,16 +135,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 3. Country-Luxe feature cards */}
+      {/* 3. Feature cards */}
       <section className="bg-elk-cream-mid px-6 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 text-center">
             <h2 className="text-4xl font-bold text-elk-heading">
-              {home?.countryLuxeHeading ?? "Country-Luxe Experience"}
+              {home?.countryLuxeHeading ?? "Life at Elm Lodge"}
             </h2>
             <p className="mt-3 italic text-elk-gold">
               {home?.countryLuxeSubtext ??
-                "Uncompromising comfort in a rustic setting, utilising modern technology to maintain a perfect climate year-round."}
+                "Heated kennels, private walks and plenty of room to run."}
             </p>
           </div>
 
@@ -185,48 +194,26 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 4. WhatsApp Pet Updates */}
+      {/* 4. Included in every stay (Studio fields are still named "whatsapp…") */}
       <section className="bg-elk-cream px-6 py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-2">
-          {/* Phone mockup */}
-          <div className="flex justify-center">
-            <div className="w-52 overflow-hidden rounded-3xl border-4 border-elk-forest bg-white shadow-2xl">
-              <div className="flex items-center justify-between bg-elk-forest px-4 py-2 text-white">
-                <span className="font-heading text-xs font-semibold leading-tight">Elm Lodge Kennels</span>
-                <div className="h-2 w-2 rounded-full bg-green-400" />
-              </div>
-              <div className="space-y-3 p-3">
-                <div className="max-w-[90%] rounded-2xl rounded-tl-none bg-zinc-100 px-3 py-2.5">
-                  <p className="text-[11px] leading-relaxed text-zinc-700">
-                    Good morning! Barnaby just finished his woodland walk and is enjoying his breakfast.
-                  </p>
-                </div>
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
-                  <Image
-                    src="https://images.unsplash.com/photo-1601758125946-6ec2ef64daf8?auto=format&fit=crop&w=400&q=80"
-                    alt="Happy dog enjoying their stay"
-                    fill
-                    sizes="208px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-none bg-elk-forest px-3 py-2.5">
-                  <p className="text-[11px] leading-relaxed text-white">
-                    He&apos;s been such a good boy today!
-                  </p>
-                </div>
-              </div>
-            </div>
+          {/* Medication highlight */}
+          <div className="rounded-3xl bg-elk-forest p-10 text-white shadow-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elk-gold-light">No Extra Charge</p>
+            <p className="mt-4 font-heading text-3xl font-bold leading-snug text-elk-heading-dark">
+              &ldquo;We can administer injections if required, and there is no charge for giving any kind of medication to your dog.&rdquo;
+            </p>
+            <p className="mt-5 text-sm text-zinc-300">Diabetic dogs welcome.</p>
           </div>
 
           {/* Text */}
           <div>
             <h2 className="text-4xl font-bold text-elk-heading">
-              {home?.whatsappHeading ?? "WhatsApp Pet Updates"}
+              {home?.whatsappHeading ?? "Included in Every Stay"}
             </h2>
             <p className="mt-4 leading-relaxed text-elk-gold">
               {home?.whatsappSubtext ??
-                "Distance shouldn't mean disconnect. We provide daily high-definition photo and video updates directly to your WhatsApp, so you can enjoy your holiday knowing your pet is enjoying theirs."}
+                "Every stay includes walks, meals and treats, regular checks through the day and night security. Food isn't supplied, so please bring your dog's usual food."}
             </p>
             <ul className="mt-6 space-y-3">
               {checklist.map((item) => (
@@ -240,21 +227,24 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Customer reviews (hidden until reviews are added in Sanity) */}
+      <Testimonials testimonials={testimonials} reviewsLink={settings?.reviewsLink} />
+
       {/* 5. CTA */}
       <section className="bg-elk-cream px-6 py-24 text-center">
         <h2 className="text-4xl font-bold text-elk-heading">
-          {home?.ctaHeading ?? "Ready to Book a 5-Star Stay?"}
+          {home?.ctaHeading ?? "Ready to Book a Stay?"}
         </h2>
         <p className="mt-3 italic text-elk-gold">
           {home?.ctaSubtext ??
-            "Limited suites available for seasonal holidays. Secure your pet's luxury retreat today."}
+            "School holidays and Christmas get busy, so get in touch early to check your dates."}
         </p>
         <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <Link
-            href="/book"
+            href="/contact-us"
             className="rounded-full bg-elk-forest px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-elk-forest-mid"
           >
-            Book a Stay
+            Enquire About a Stay
           </Link>
           <Link
             href="/prices"

@@ -24,6 +24,10 @@ export type SiteSettings = {
   instagramLink?: string;
   copyrightText?: string;
   licenseNumber?: string;
+  licensingAuthority?: string;
+  starRating?: number;
+  establishedYear?: number;
+  reviewsLink?: string;
   creditText?: string;
   creditUrl?: string;
   openingHours?: OpeningHoursRow[];
@@ -84,6 +88,7 @@ export type Page = {
   featuresList?: Feature[];
   facilities?: FacilitySection[];
   bookingNotice?: string;
+  stayChecklist?: string[];
   dailySchedule?: ScheduleItem[];
   showMap?: boolean;
   isMembersOnly?: boolean;
@@ -126,4 +131,21 @@ export type Article = {
   articleSummary?: string;
   body?: PortableTextBlock[];
   image?: SanityImageSource;
+};
+
+export type Testimonial = {
+  _id: string;
+  quote: string;
+  author: string;
+  dogName?: string;
+  rating?: number;
+  source?: string;
+  date?: string;
+};
+
+export type Faq = {
+  _id: string;
+  question: string;
+  answer?: PortableTextBlock[];
+  category?: string;
 };

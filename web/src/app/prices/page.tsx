@@ -3,11 +3,14 @@ import { client } from "@/sanity/client";
 import { priceListQuery } from "@/sanity/queries";
 import type { PriceList } from "@/sanity/types";
 import RichText from "@/components/ui/RichText";
+import PriceEstimator from "@/components/ui/PriceEstimator";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Prices | Elm Lodge Kennels",
-  description: "Transparent, competitive pricing for boarding, daycare, and grooming at Elm Lodge Kennels.",
+  title: "Prices",
+  description:
+    "Dog boarding and daycare prices at Elm Lodge Kennels near Wisbech, with a quick cost estimator for your dog's stay.",
+  alternates: { canonical: "/prices" },
 };
 
 function IconPaw() {
@@ -92,14 +95,19 @@ export default async function PricesPage() {
 
             <div className="mt-6 text-center">
               <Link
-                href="/book"
+                href="/contact-us"
                 className="inline-block rounded-full bg-elk-forest px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-elk-forest-mid"
               >
-                Book a Stay
+                Enquire About a Stay
               </Link>
             </div>
           </div>
 
+        </div>
+
+        {/* Boarding estimate (daycare is priced separately, so it's left out) */}
+        <div className="mt-16">
+          <PriceEstimator rows={prices?.rows?.filter((r) => !/day\s*care/i.test(r.label ?? ""))} />
         </div>
       </div>
     </div>

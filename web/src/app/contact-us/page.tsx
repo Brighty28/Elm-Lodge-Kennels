@@ -5,8 +5,8 @@ import type { Page, SiteSettings } from "@/sanity/types";
 import ContactForm from "@/components/ui/ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Elm Lodge Kennels",
-  description: "Get in touch with Elm Lodge Kennels. We aim to respond within 24 hours.",
+  title: "Contact Us",
+  description: "Contact Elm Lodge Kennels in Elm, near Wisbech, to check availability for your dog. We aim to reply within 24 hours.",
 };
 
 /* ── icons ─────────────────────────────────────────────────── */
@@ -72,8 +72,6 @@ export default async function ContactPage() {
           </p>
           <div className="mt-8">
             <ContactForm
-              recipientEmailAddress={page?.recipientEmailAddress}
-              emailSubject={page?.emailSubject}
               thankYouSlug={page?.thankYouSlug}
               subjects={settings?.contactSubjects}
             />

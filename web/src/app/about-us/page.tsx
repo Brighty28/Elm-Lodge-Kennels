@@ -7,8 +7,8 @@ import RichText from "@/components/ui/RichText";
 import LocationMap from "@/components/sections/LocationMap";
 
 export const metadata: Metadata = {
-  title: "About Us | Elm Lodge Kennels",
-  description: "Learn about Elm Lodge Kennels — a family-run 5-star pet retreat in Retford, Nottinghamshire.",
+  title: "About Us",
+  description: "Learn about Elm Lodge Kennels, family-run dog boarding in Elm, near Wisbech, Cambridgeshire.",
 };
 
 const STOCK_HERO =

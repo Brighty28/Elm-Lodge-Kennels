@@ -25,9 +25,20 @@ function InstagramIcon() {
   );
 }
 
+/* Shown in the footer only once a Sanity page with this slug exists. */
+export const OPTIONAL_FOOTER_PAGES = [
+  { slug: "booking-terms", label: "Booking T&Cs" },
+];
+
 const SOCIAL_BTN = "flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-zinc-300 transition hover:bg-white/20 hover:text-white";
 
-export default function SiteFooter({ settings }: { settings: SiteSettings | null }) {
+export default function SiteFooter({
+  settings,
+  existingPages = [],
+}: {
+  settings: SiteSettings | null;
+  existingPages?: string[];
+}) {
   const year = new Date().getFullYear();
   const hours = settings?.openingHours ?? [];
   const hasSocial = settings?.instagramLink || settings?.facebookLink || settings?.twitterLink;
@@ -42,7 +53,7 @@ export default function SiteFooter({ settings }: { settings: SiteSettings | null
             {settings?.title ?? "Elm Lodge Kennels"}
           </p>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-            The region&apos;s premier 5-star pet retreat, where every guest is treated like family.
+            Family-run dog boarding in Elm, near Wisbech, where every guest is treated like family.
           </p>
           {hasSocial && (
             <div className="mt-5 flex gap-3">
@@ -67,12 +78,12 @@ export default function SiteFooter({ settings }: { settings: SiteSettings | null
 
         {/* Services */}
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-400">Services</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-400">Your Dog&apos;s Stay</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
-            <li><Link href="/boarding" className="transition hover:text-white">Boarding</Link></li>
-            <li><Link href="/cattery" className="transition hover:text-white">Cattery</Link></li>
-            <li><Link href="/daycare" className="transition hover:text-white">Daycare</Link></li>
-            <li><Link href="/grooming" className="transition hover:text-white">Grooming</Link></li>
+            <li><Link href="/kennels" className="transition hover:text-white">Our Kennels</Link></li>
+            <li><Link href="/facilities" className="transition hover:text-white">Facilities</Link></li>
+            <li><Link href="/prices" className="transition hover:text-white">Prices</Link></li>
+            <li><Link href="/faq" className="transition hover:text-white">FAQs</Link></li>
           </ul>
         </div>
 
@@ -81,9 +92,14 @@ export default function SiteFooter({ settings }: { settings: SiteSettings | null
           <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-400">Company</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
             <li><Link href="/about-us" className="transition hover:text-white">About Us</Link></li>
+            <li><Link href="/news" className="transition hover:text-white">News</Link></li>
             <li><Link href="/contact-us" className="transition hover:text-white">Contact</Link></li>
             <li><Link href="/privacy-policy" className="transition hover:text-white">Privacy Policy</Link></li>
-            <li><Link href="/booking-terms" className="transition hover:text-white">Booking T&Cs</Link></li>
+            {OPTIONAL_FOOTER_PAGES.filter((p) => existingPages.includes(p.slug)).map((p) => (
+              <li key={p.slug}>
+                <Link href={`/${p.slug}`} className="transition hover:text-white">{p.label}</Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -115,7 +131,7 @@ export default function SiteFooter({ settings }: { settings: SiteSettings | null
       <div className="border-t border-white/10 px-6 py-5 text-center text-xs text-zinc-500">
         <p>
           &copy; {year} {settings?.copyrightText ?? settings?.title ?? "Elm Lodge Kennels"}
-          {settings?.licenseNumber && <> &middot; 5-Star Licensed Pet Retreat</>}
+          {settings?.licenseNumber && <> &middot; Licensed animal boarding (licence {settings.licenseNumber})</>}
           {" "}&middot;{" "}
           <Link href="/sitemap" className="hover:text-zinc-300">Sitemap</Link>
         </p>
