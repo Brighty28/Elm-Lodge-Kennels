@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import PawIcon from "@/components/ui/PawIcon";
 import { usePathname } from "next/navigation";
 import type { NavLink, SiteSettings } from "@/sanity/types";
 
@@ -36,8 +37,9 @@ export default function SiteHeader({ settings }: { settings: SiteSettings | null
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link
           href="/"
-          className="font-heading text-xl font-bold tracking-tight text-elk-heading"
+          className="flex items-center gap-2 font-heading text-xl font-bold tracking-tight text-elk-heading"
         >
+          <PawIcon className="h-6 w-6 text-elk-gold" />
           {settings?.title ?? "Elm Lodge Kennels"}
         </Link>
 

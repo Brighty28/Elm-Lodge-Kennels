@@ -1,23 +1,67 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { SanityImageSource } from "@sanity/image-url";
 import { client } from "@/sanity/client";
 import { pageBySlugQuery, priceListQuery } from "@/sanity/queries";
 import type { Page, PriceList } from "@/sanity/types";
 import { urlForImage } from "@/sanity/image";
 import RichText from "@/components/ui/RichText";
+import PawIcon from "@/components/ui/PawIcon";
+import CtaBanner from "@/components/sections/CtaBanner";
 
 export const metadata: Metadata = {
   title: "Facilities",
   description: "Undercover runs, a secure exercise paddock and private walks at Elm Lodge Kennels, near Wisbech.",
 };
 
-/* Small dog silhouette for price rows */
-function IconDog() {
+type Showcase = {
+  title: string;
+  description?: React.ReactNode;
+  images: SanityImageSource[];
+};
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function Photo({ image, alt, sizes, className = "" }: { image: SanityImageSource; alt: string; sizes: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 shrink-0 text-elk-gold-light">
-      <path d="M4.5 11h-.7L2 7.5 3.5 6l.8 1.6H5l.8-3.2h3.5L10 6l3-2 1.5 1-1.2 2.4h1.2l1.2-1 .8 1.3L14.5 10H13v6h-1.5v-3.5h-3V16H7v-6H4.5Zm7-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>
-    </svg>
+    <div className={`relative overflow-hidden rounded-2xl bg-elk-cream-mid shadow-sm ${className}`}>
+      <Image
+        src={urlForImage(image).width(1000).fit("max").url()}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className="object-cover transition duration-500 hover:scale-[1.03]"
+      />
+    </div>
+  );
+}
+
+/* One large photo with up to two smaller ones beside it. */
+function PhotoGroup({ title, images }: { title: string; images: SanityImageSource[] }) {
+  const [first, ...rest] = images.slice(0, 3);
+  if (!first) return null;
+
+  if (rest.length === 0) {
+    return <Photo image={first} alt={title} sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[4/3]" />;
+  }
+
+  if (rest.length === 1) {
+    return (
+      <div className="grid grid-cols-2 gap-4">
+        <Photo image={first} alt={`${title}, photo 1`} sizes="(min-width: 1024px) 30vw, 50vw" className="aspect-[3/4]" />
+        <Photo image={rest[0]} alt={`${title}, photo 2`} sizes="(min-width: 1024px) 30vw, 50vw" className="aspect-[3/4]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-3 grid-rows-2 gap-4">
+      <Photo image={first} alt={`${title}, photo 1`} sizes="(min-width: 1024px) 40vw, 66vw" className="col-span-2 row-span-2 aspect-[4/5]" />
+      {rest.map((img, i) => (
+        <Photo key={i} image={img} alt={`${title}, photo ${i + 2}`} sizes="(min-width: 1024px) 20vw, 33vw" className="h-full" />
+      ))}
+    </div>
   );
 }
 
@@ -27,164 +71,108 @@ export default async function FacilitiesPage() {
     client.fetch<PriceList | null>(priceListQuery),
   ]);
 
-  const facilities = page?.facilities ?? [];
-  const features = page?.featuresList ?? [];
+  // Facilities (several photos each) come first; Features (one photo each) are the fallback.
+  const showcase: Showcase[] = page?.facilities?.length
+    ? page.facilities.map((f) => ({
+        title: f.title ?? "",
+        description: f.description?.length ? <RichText value={f.description} /> : undefined,
+        images: f.images ?? [],
+      }))
+    : (page?.featuresList ?? []).map((f) => ({
+        title: f.title ?? "",
+        description: f.description?.length ? <RichText value={f.description} /> : undefined,
+        images: f.image ? [f.image] : [],
+      }));
 
   return (
     <div className="bg-elk-cream">
-      {/* Page title bar */}
+      {/* ── Header ───────────────────────────────────────────── */}
       <div className="bg-elk-forest px-6 py-16 text-white">
         <div className="mx-auto max-w-6xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elk-gold">
-            Around Elm Lodge
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elk-gold-light">Around Elm Lodge</p>
+          <h1 className="mt-2 text-4xl font-bold text-white sm:text-5xl">{page?.title ?? "Our Facilities"}</h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-300">
+            {page?.heroSubtext ?? "Take a look around Elm Lodge, from the undercover runs to the secure exercise paddock."}
           </p>
-          <h1 className="mt-2 text-4xl font-bold text-white sm:text-5xl">
-            {page?.title ?? "Our Facilities"}
-          </h1>
+
+          {showcase.length > 1 && (
+            <nav aria-label="Jump to a facility" className="mt-8 flex flex-wrap gap-2">
+              {showcase.map((f) => (
+                <a
+                  key={f.title}
+                  href={`#${slugify(f.title)}`}
+                  className="rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white transition hover:border-elk-gold-light hover:text-elk-gold-light"
+                >
+                  {f.title}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
 
-      {/* Two-column body */}
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[280px_1fr]">
+      {page?.bodyText?.length ? (
+        <div className="mx-auto max-w-3xl px-6 pt-16 text-elk-body">
+          <RichText value={page.bodyText} />
+        </div>
+      ) : null}
 
-        {/* ── LEFT sidebar: sticky price list ──────────────────── */}
-        <aside>
-          <div className="sticky top-24 rounded-2xl bg-elk-forest p-7 text-white shadow-xl">
-            <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5 text-elk-gold-light">
-                <rect x="2" y="7" width="20" height="14" rx="2" />
-                <path strokeLinecap="round" d="M16 3v4M8 3v4" />
-              </svg>
-              <h2 className="text-sm font-bold text-white">
-                {prices?.tableTitle ?? "Price List – Per Night"}
-              </h2>
+      {/* ── Facilities, alternating sides ────────────────────── */}
+      {showcase.map((f, i) => {
+        const flip = i % 2 === 1;
+        return (
+          <section
+            key={f.title || i}
+            id={slugify(f.title)}
+            className={`scroll-mt-24 px-6 py-16 ${flip ? "bg-elk-cream-mid" : ""}`}
+          >
+            <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-5">
+              <div className={`lg:col-span-3 ${flip ? "lg:order-2" : ""}`}>
+                <PhotoGroup title={f.title} images={f.images} />
+              </div>
+              <div className={`lg:col-span-2 ${flip ? "lg:order-1" : ""}`}>
+                <p className="font-heading text-sm font-bold text-elk-gold">{String(i + 1).padStart(2, "0")}</p>
+                <h2 className="mt-2 text-3xl font-bold text-elk-heading">{f.title}</h2>
+                {f.description && <div className="mt-4 leading-relaxed text-elk-body">{f.description}</div>}
+              </div>
             </div>
+          </section>
+        );
+      })}
 
-            {prices?.rows && prices.rows.length > 0 ? (
-              <ul className="mt-4 space-y-3">
-                {prices.rows.map((row, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-sm text-zinc-300">
-                      <IconDog />
-                      {row.label}
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold text-white">
-                      {row.price}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-4 text-sm text-zinc-400">
-                <Link href="/contact-us" className="underline underline-offset-2 hover:text-white">
-                  Contact us
-                </Link>{" "}
-                for pricing.
+      {/* ── Prices ───────────────────────────────────────────── */}
+      {prices?.rows?.length ? (
+        <section className="px-6 py-16">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 rounded-2xl bg-elk-forest p-8 text-white shadow-xl sm:p-10 lg:grid-cols-[1fr_1.2fr]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elk-gold-light">Prices</p>
+              <h2 className="mt-2 text-3xl font-bold">{prices.tableTitle ?? "Price List"}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                Priced by the size of your dog. Medication is given at no extra charge.
               </p>
-            )}
-
-            <Link
-              href="/contact-us"
-              className="mt-6 block rounded-full border border-elk-gold-light px-5 py-2.5 text-center text-sm font-semibold text-elk-gold-light transition hover:border-elk-gold hover:bg-elk-gold hover:text-white"
-            >
-              Enquire About a Stay
-            </Link>
-          </div>
-        </aside>
-
-        {/* ── RIGHT: alternating facility sections ──────────────── */}
-        <main className="space-y-16">
-          {page?.bodyText && (
-            <div className="prose prose-sm prose-zinc max-w-none leading-relaxed text-elk-body">
-              <RichText value={page.bodyText} />
+              <Link
+                href="/prices"
+                className="mt-6 inline-block rounded-lg bg-elk-rust px-6 py-3 text-sm font-semibold text-white transition hover:bg-elk-rust-dark"
+              >
+                Estimate Your Stay
+              </Link>
             </div>
-          )}
+            <ul className="divide-y divide-white/10">
+              {prices.rows.map((row, i) => (
+                <li key={row.label ?? i} className="flex items-center justify-between gap-4 py-3">
+                  <span className="flex items-center gap-3 text-sm text-zinc-200">
+                    <PawIcon className="h-4 w-4 text-elk-gold-light" />
+                    {row.label}
+                  </span>
+                  <span className="font-semibold text-white">{row.price}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
-          {/* Facilities (each with its own images array) */}
-          {facilities.map((facility, i) => {
-            const imgs = facility.images ?? [];
-            const isImgLeft = i % 2 === 0;
-            return (
-              <section key={i} className="grid items-center gap-8 sm:grid-cols-2">
-                {/* Image column */}
-                {imgs.length > 0 && (
-                  <div className={isImgLeft ? "" : "sm:order-2"}>
-                    {imgs.length === 1 ? (
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm">
-                        <Image
-                          src={urlForImage(imgs[0]).width(560).height(420).url()}
-                          alt={facility.title ?? ""}
-                          fill
-                          sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 gap-3">
-                        {imgs.slice(0, 4).map((img, j) => (
-                          <div key={j} className="relative aspect-square overflow-hidden rounded-xl shadow-sm">
-                            <Image
-                              src={urlForImage(img).width(300).height(300).url()}
-                              alt={`${facility.title} – ${j + 1}`}
-                              fill
-                              sizes="25vw"
-                              className="object-cover"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Text column */}
-                <div className={isImgLeft ? "" : "sm:order-1"}>
-                  <h2 className="text-2xl font-bold text-elk-heading">{facility.title}</h2>
-                  {facility.description && (
-                    <div className="mt-3 text-sm leading-relaxed text-elk-body">
-                      <RichText value={facility.description} />
-                    </div>
-                  )}
-                </div>
-              </section>
-            );
-          })}
-
-          {/* Feature items (single-image fallback when facilities[] is empty) */}
-          {facilities.length === 0 && features.map((f, i) => {
-            const desc = (() => {
-              const block = f.description?.[0];
-              if (!block || !("children" in block)) return "";
-              return (block as { children: Array<{ text?: string }> }).children
-                .map((c) => c.text ?? "")
-                .join("");
-            })();
-            const isImgLeft = i % 2 === 0;
-            return (
-              <section key={i} className="grid items-center gap-8 sm:grid-cols-2">
-                {f.image && (
-                  <div className={isImgLeft ? "" : "sm:order-2"}>
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm">
-                      <Image
-                        src={urlForImage(f.image).width(560).height(420).url()}
-                        alt={f.title ?? ""}
-                        fill
-                        sizes="(min-width: 640px) 50vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                )}
-                <div className={isImgLeft ? "" : "sm:order-1"}>
-                  <h2 className="text-2xl font-bold text-elk-heading">{f.title}</h2>
-                  {desc && <p className="mt-3 text-sm leading-relaxed text-elk-body">{desc}</p>}
-                </div>
-              </section>
-            );
-          })}
-        </main>
-
-      </div>
+      <CtaBanner heading="Come and see us" text="Get in touch with your dates or any questions about your dog's stay." buttonLabel="Get in Touch" />
     </div>
   );
 }

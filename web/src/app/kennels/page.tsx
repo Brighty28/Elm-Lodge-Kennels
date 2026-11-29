@@ -7,13 +7,15 @@ import { pageBySlugQuery } from "@/sanity/queries";
 import type { Page } from "@/sanity/types";
 import { urlForImage } from "@/sanity/image";
 import RichText from "@/components/ui/RichText";
+import CtaBanner from "@/components/sections/CtaBanner";
 
 /*
   The Kennels page. It uses the "kennels" page in Sanity Studio:
   - Body Text: the first paragraph is the intro, the rest fill the cards
-  - Content Panels: "The Kennel Features" becomes the feature list; any other
-    panels (price list, opening hours) show under "Good to Know"
-  - Features List: the photos and captions for the gallery
+  - Content Panels: "The Kennel Features" becomes the feature list,
+    "Opening Hours" sits beside it, and any others (e.g. price list) show further down
+  - Features List: photos with "kennel" in the title go with the features list,
+    the first two others go in the hero, and any more go in a gallery
   Text written here is only a fallback for fields left empty in Studio.
 */
 
@@ -81,13 +83,54 @@ const DEFAULT_NOTICE =
   "All dogs must be fully vaccinated, including kennel cough, before they stay with us. Please bring your dog's vaccination card when you drop off.";
 
 const FEATURES_PANEL = /feature/i;
+const HOURS_PANEL = /hour/i;
+
+const BTN_PRIMARY =
+  "inline-flex items-center justify-center rounded-full bg-elk-forest px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-elk-forest-mid";
+const BTN_OUTLINE =
+  "inline-flex items-center justify-center rounded-full border border-elk-heading/30 px-5 py-2.5 text-sm font-semibold text-elk-heading transition hover:border-elk-heading hover:bg-elk-heading hover:text-white";
+
+type Photo = NonNullable<Page["featuresList"]>[number];
+
+/* Portrait photo with its title as a caption chip. The source photos are 3:4. */
+function PortraitPhoto({
+  photo,
+  sizes,
+  priority = false,
+  className = "",
+}: {
+  photo: Photo;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  if (!photo.image) return null;
+  return (
+    <figure className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-elk-cream-mid shadow-md ${className}`}>
+      <Image
+        src={urlForImage(photo.image).width(600).height(800).url()}
+        alt={photo.title ?? "Elm Lodge Kennels"}
+        fill
+        sizes={sizes}
+        className="object-cover"
+        priority={priority}
+      />
+      {photo.title && (
+        <figcaption className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-elk-heading shadow-sm">
+          {photo.title}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
 
 export default async function KennelsPage() {
   const page = await client.fetch<Page | null>(pageBySlugQuery, { slug: "kennels" });
 
   const photos = (page?.featuresList ?? []).filter((f) => f.image);
-  const heroPhoto = photos.find((f) => /single|kennel/i.test(f.title ?? "")) ?? photos[0];
-  const roomPhoto = photos.find((f) => /double/i.test(f.title ?? "")) ?? photos[1];
+  const kennelShots = photos.filter((f) => /kennel/i.test(f.title ?? "")).slice(0, 2);
+  const guestShots = photos.filter((f) => !kennelShots.includes(f)).slice(0, 2);
+  const morePhotos = photos.filter((f) => !kennelShots.includes(f) && !guestShots.includes(f));
 
   const [introBlock, ...moreBlocks] = page?.bodyText ?? [];
   const intro = page?.heroSubtext ?? (introBlock ? toPlainText([introBlock]) : DEFAULT_INTRO);
@@ -96,7 +139,8 @@ export default async function KennelsPage() {
 
   const panels = page?.contentPanels ?? [];
   const featuresPanel = panels.find((p) => FEATURES_PANEL.test(p.heading ?? ""));
-  const otherPanels = panels.filter((p) => p !== featuresPanel);
+  const hoursPanel = panels.find((p) => HOURS_PANEL.test(p.heading ?? ""));
+  const otherPanels = panels.filter((p) => p !== featuresPanel && p !== hoursPanel);
   const featureItems = featuresPanel?.content?.length
     ? featuresPanel.content.map((b) => toPlainText([b])).filter(Boolean)
     : DEFAULT_FEATURES;
@@ -116,36 +160,31 @@ export default async function KennelsPage() {
             </h1>
             <p className="mt-5 max-w-lg leading-relaxed text-elk-body">{intro}</p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href="/contact-us"
-                className="rounded-full bg-elk-forest px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-elk-forest-mid"
-              >
+              <Link href="/contact-us" className={BTN_PRIMARY}>
                 Enquire Now
               </Link>
-              <Link
-                href="#gallery"
-                className="rounded-full border border-elk-heading/30 px-7 py-3.5 text-sm font-semibold text-elk-heading transition hover:border-elk-heading"
-              >
-                View Photos
+              <Link href="/prices" className={`${BTN_OUTLINE} px-7 py-3.5`}>
+                View Prices
               </Link>
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-elk-cream-mid shadow-xl">
-            {heroPhoto?.image && (
-              <Image
-                src={urlForImage(heroPhoto.image).width(800).height(600).url()}
-                alt={heroPhoto.title ?? "One of our boarding kennels"}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-                priority
-              />
-            )}
-          </div>
+          {guestShots.length > 0 && (
+            <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-4 sm:gap-6">
+              {guestShots.map((photo, i) => (
+                <PortraitPhoto
+                  key={photo.title ?? i}
+                  photo={photo}
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  priority
+                  className={i === 1 ? "mt-10" : "mb-10"}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-6xl gap-6 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mx-auto mt-14 grid max-w-6xl gap-6 lg:grid-cols-[1fr_1.4fr]">
           {/* Booking requirements notice */}
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-6 py-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
@@ -168,168 +207,146 @@ export default async function KennelsPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-zinc-600">
-              Questions? See our <Link href="/faq" className="font-semibold text-elk-forest underline underline-offset-2">FAQs</Link>.
-            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className="text-sm text-elk-body">Any questions?</span>
+              <Link href="/faq" className={BTN_OUTLINE}>
+                Read Our FAQs
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── Feature cards row 1 ─────────────────────────────── */}
+      {/* ── Kennel features + medication + gardens + hours ──── */}
       <section className="bg-elk-cream-mid px-6 py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
           {/* Kennel features */}
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
-            {roomPhoto?.image && (
-              <div className="relative aspect-video w-full">
-                <Image
-                  src={urlForImage(roomPhoto.image).width(600).height(338).url()}
-                  alt={roomPhoto.title ?? "Inside one of our kennels"}
-                  fill
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="object-cover"
-                />
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-7">
+            {kennelShots.length > 0 && (
+              <div className={`grid gap-4 ${kennelShots.length > 1 ? "grid-cols-2" : "mx-auto max-w-xs"}`}>
+                {kennelShots.map((photo, i) => (
+                  <PortraitPhoto key={photo.title ?? i} photo={photo} sizes="(min-width: 1024px) 25vw, 50vw" />
+                ))}
               </div>
             )}
-            <div className="p-7">
-              <h2 className="text-xl font-bold text-elk-heading">
-                {featuresPanel?.heading ?? "The Kennel Features"}
-              </h2>
-              <ul className="mt-4 space-y-2.5">
-                {featureItems.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-sm text-elk-body">
-                    <span className="mt-0.5"><IconCheck /></span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <h2 className="mt-7 text-xl font-bold text-elk-heading">
+              {featuresPanel?.heading ?? "The Kennel Features"}
+            </h2>
+            <ul className="mt-4 space-y-2.5">
+              {featureItems.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm text-elk-body">
+                  <span className="mt-0.5"><IconCheck /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Medication */}
-          <div className="flex flex-col justify-center rounded-2xl bg-elk-forest p-8 text-white shadow-sm">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="mb-4 h-8 w-8 text-elk-gold-light" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7ZM7 10l7 7" />
-            </svg>
-            <h2 className="text-xl font-bold">Medication at No Charge</h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-              {medicationText
-                ? toPlainText([medicationText]).replace(/^["“]|["”]$/g, "")
-                : "We can administer injections if required, and there is no charge for giving any kind of medication to your dog."}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-300">Diabetic dogs are welcome.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Feature cards row 2 ─────────────────────────────── */}
-      <section className="bg-elk-cream px-6 py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2">
-          {/* Gardens & paddock */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
-            <h2 className="text-xl font-bold text-elk-heading">Gardens & Exercise Paddock</h2>
-            <p className="mt-3 text-sm leading-relaxed text-elk-body">
-              {gardensText
-                ? toPlainText([gardensText])
-                : "Our kennels are set in our gardens. A walk through the gardens takes you to reception and on to our exercise paddock, which is securely fenced so your dog can run and play off the lead."}
-            </p>
-            <Link
-              href="/facilities"
-              className="mt-5 inline-block text-sm font-semibold text-elk-forest underline underline-offset-2"
-            >
-              See our facilities
-            </Link>
-          </div>
-
-          {/* A Day at Elm Lodge */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
-            <div className="mb-1 flex items-center gap-2 text-elk-gold">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
+          <div className="flex flex-col gap-6">
+            {/* Medication */}
+            <div className="flex gap-4 rounded-2xl bg-elk-forest p-7 text-white shadow-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-6 w-6 shrink-0 text-elk-gold-light" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7ZM7 10l7 7" />
               </svg>
-              <h2 className="text-xl font-bold text-elk-heading">A Day at Elm Lodge</h2>
+              <div>
+                <h2 className="text-lg font-bold">Medication at No Charge</h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  {medicationText
+                    ? toPlainText([medicationText]).replace(/^["“]|["”]$/g, "")
+                    : "We can administer injections if required, and there is no charge for giving any kind of medication to your dog."}{" "}
+                  Diabetic dogs are welcome.
+                </p>
+              </div>
             </div>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              {schedule.map((item) => (
-                <div key={item.heading}>
-                  <p className="text-xs font-semibold text-elk-gold">{item.heading}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-elk-body">{item.body}</p>
+
+            {/* Gardens & paddock */}
+            <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
+              <h2 className="text-xl font-bold text-elk-heading">Gardens & Exercise Paddock</h2>
+              <p className="mt-3 text-sm leading-relaxed text-elk-body">
+                {gardensText
+                  ? toPlainText([gardensText])
+                  : "Our kennels are set in our gardens. A walk through the gardens takes you to reception and on to our exercise paddock, which is securely fenced so your dog can run and play off the lead."}
+              </p>
+              <Link href="/facilities" className={`${BTN_OUTLINE} mt-5`}>
+                See Our Facilities
+              </Link>
+            </div>
+
+            {/* Opening hours */}
+            {hoursPanel && (
+              <div className="flex flex-1 flex-col rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
+                <h2 className="text-xl font-bold text-elk-heading">{hoursPanel.heading}</h2>
+                <div className="mt-3 text-sm text-elk-body">
+                  <RichText value={hoursPanel.content} />
                 </div>
-              ))}
-            </div>
+                <div className="mt-auto pt-5">
+                  <Link href="/contact-us" className={BTN_OUTLINE}>
+                    Contact Us
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* ── Gallery ─────────────────────────────────────────── */}
-      {photos.length > 0 && (
-        <section id="gallery" className="scroll-mt-28 bg-elk-cream-mid px-6 py-20">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-10 text-center">
-              <h2 className="text-4xl font-bold text-elk-heading">Inside the Kennels</h2>
-              <p className="mt-2 text-sm text-elk-body">A few of our guests, and the kennels waiting for yours.</p>
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {photos.map((f, i) => (
-                <figure key={f.title ?? i}>
-                  <div className="relative aspect-square overflow-hidden rounded-2xl">
-                    <Image
-                      src={urlForImage(f.image!).width(400).height(400).url()}
-                      alt={f.title ?? `Kennel photo ${i + 1}`}
-                      fill
-                      sizes="(min-width: 640px) 25vw, 50vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <figcaption className="mt-2 text-xs leading-relaxed text-elk-body">
-                    <span className="font-semibold text-elk-heading">{f.title}</span>
-                    {f.description?.length ? ` · ${toPlainText(f.description)}` : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+      {/* ── A Day at Elm Lodge ───────────────────────────────── */}
+      <section className="bg-elk-cream px-6 py-16">
+        <div className="mx-auto max-w-6xl rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
+          <div className="flex items-center gap-2 text-elk-gold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
+            </svg>
+            <h2 className="text-xl font-bold text-elk-heading">A Day at Elm Lodge</h2>
           </div>
-        </section>
-      )}
-
-      {/* ── Good to know (other Sanity panels: prices, hours) ── */}
-      {otherPanels.length > 0 && (
-        <section className="bg-elk-cream px-6 py-16">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="mb-8 text-center text-3xl font-bold text-elk-heading">Good to Know</h2>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {otherPanels.map((panel, i) => (
-                <div key={panel.heading ?? i} className="rounded-2xl border border-zinc-200 bg-white p-7 text-sm shadow-sm">
-                  <h3 className="text-lg font-bold text-elk-heading">{panel.heading}</h3>
-                  <div className="mt-3 text-elk-body">
-                    <RichText value={panel.content} />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="mt-6 text-center text-sm">
-              <Link href="/prices" className="font-semibold text-elk-forest underline underline-offset-2">
-                Work out the cost of a stay
-              </Link>
-            </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {schedule.map((item) => (
+              <div key={item.heading} className="border-l-2 border-elk-gold/40 pl-4">
+                <p className="text-sm font-semibold text-elk-gold-deep">{item.heading}</p>
+                <p className="mt-1 text-sm leading-relaxed text-elk-body">{item.body}</p>
+              </div>
+            ))}
           </div>
-        </section>
-      )}
-
-      {/* ── Dark CTA ─────────────────────────────────────────── */}
-      <section className="bg-elk-forest px-6 py-20 text-center text-white">
-        <h2 className="text-4xl font-bold">Ready to Book a Stay?</h2>
-        <p className="mx-auto mt-4 max-w-md leading-relaxed text-zinc-300">
-          Get in touch with your dates and we&apos;ll let you know what&apos;s available.
-        </p>
-        <Link
-          href="/contact-us"
-          className="mt-8 inline-block rounded-full border border-elk-gold-light px-8 py-3.5 text-sm font-semibold text-elk-gold-light transition hover:border-elk-gold hover:bg-elk-gold hover:text-white"
-        >
-          Get in Touch
-        </Link>
+        </div>
       </section>
+
+      {/* ── More photos (any not already shown above) ───────── */}
+      {morePhotos.length > 0 && (
+        <section id="gallery" className="scroll-mt-28 bg-elk-cream-mid px-6 py-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="mb-8 text-center text-3xl font-bold text-elk-heading">More from the Kennels</h2>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {morePhotos.map((photo, i) => (
+                <PortraitPhoto key={photo.title ?? i} photo={photo} sizes="(min-width: 640px) 25vw, 50vw" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Other Sanity panels (e.g. price list) ───────────── */}
+      {otherPanels.length > 0 && (
+        <section className="bg-elk-cream px-6 pt-4 pb-0">
+          <div className={`mx-auto grid gap-6 ${otherPanels.length > 1 ? "max-w-6xl sm:grid-cols-2" : "max-w-6xl"}`}>
+            {otherPanels.map((panel, i) => (
+              <div key={panel.heading ?? i} className="rounded-2xl border border-zinc-200 bg-white p-7 text-sm shadow-sm">
+                <h2 className="text-xl font-bold text-elk-heading">{panel.heading}</h2>
+                <div className="mt-3 text-elk-body">
+                  <RichText value={panel.content} />
+                </div>
+                {/price/i.test(panel.heading ?? "") && (
+                  <Link href="/prices" className={`${BTN_OUTLINE} mt-5`}>
+                    Estimate Your Stay
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <CtaBanner />
     </div>
   );
 }
